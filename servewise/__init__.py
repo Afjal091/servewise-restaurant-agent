@@ -1,0 +1,1 @@
+"""ServeWise restaurant order assistant."""

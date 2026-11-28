@@ -1,0 +1,10 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.streamlit/secrets.toml
+ServeWise_Capstone_Presentation.pptx
+ServeWise_Capstone_Project_Report.docx
+DEMO_SCRIPT.md
+*.mp4
+*.mov
