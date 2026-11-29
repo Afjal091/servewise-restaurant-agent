@@ -23,7 +23,13 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-SCENARIOS = ("Normal service", "One kitchen retry", "One serving retry")
+SCENARIOS = (
+    "Normal service",
+    "One kitchen retry",
+    "One serving retry",
+    "Kitchen and serving recovery",
+    "Retry-limit failure",
+)
 STATUS_LABELS = {
     "new": "Ready for an order",
     "awaiting_customer": "Waiting for your choice",

@@ -48,8 +48,14 @@ class OrderState(TypedDict):
 
 def initial_state(scenario: str = "Normal service") -> OrderState:
     """Create a clean session with a repeatable demo failure plan."""
-    cook_failures = 1 if scenario == "One kitchen retry" else 0
-    serve_failures = 1 if scenario == "One serving retry" else 0
+    failure_plan = {
+        "Normal service": (0, 0),
+        "One kitchen retry": (1, 0),
+        "One serving retry": (0, 1),
+        "Kitchen and serving recovery": (1, 1),
+        "Retry-limit failure": (1, 2),
+    }
+    cook_failures, serve_failures = failure_plan.get(scenario, (0, 0))
     return {
         "messages": [],
         "order": {"dish_name": "", "quantity": 0, "available_quantity": 0, "unit_price_inr": 0},
@@ -247,12 +253,17 @@ def _serve(state: OrderState) -> dict:
                 cook_retries_left=state["cook_retries_left"] - 1,
                 status="serve_retry",
             )
+        reason = (
+            "serving retries exhausted"
+            if state["serve_retries_left"] <= 0
+            else "serving failed and kitchen retries exhausted"
+        )
         return _say(
             state,
             "I’m sorry; I can’t complete serving this order within the retry limit. The order is cancelled.",
             demo_serve_failures_left=remaining_failures,
             status="cancelled",
-            final_result="NOT COMPLETED: serving retries exhausted",
+            final_result=f"NOT COMPLETED: {reason}",
         )
 
     order = state["order"]
