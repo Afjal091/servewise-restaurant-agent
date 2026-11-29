@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Annotated, Literal, TypedDict
+from typing import Annotated, Literal, Optional, TypedDict
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langgraph.graph import END, START, StateGraph
@@ -23,8 +23,8 @@ class OrderAction(BaseModel):
     intent: Literal["new_order", "accept_partial", "decline_partial", "out_of_scope"] = Field(
         description="Classify the latest customer message using the instructions and current order state."
     )
-    dish_name: str | None = Field(default=None, description="Dish name from the user's request")
-    quantity: int | None = Field(default=None, ge=1, description="Requested quantity; use 1 if omitted")
+    dish_name: Optional[str] = Field(default=None, description="Dish name from the user's request")
+    quantity: Optional[int] = Field(default=None, ge=1, description="Requested quantity; use 1 if omitted")
 
 
 class Order(TypedDict):

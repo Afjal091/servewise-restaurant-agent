@@ -1,5 +1,7 @@
 """Small sample menu used by the local ServeWise demo."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 
 
