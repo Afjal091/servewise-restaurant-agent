@@ -207,13 +207,13 @@ def main():
 
     slide = body_slide(prs, 8, "Current status and demo plan")
     label(slide, 0.85, 1.35, "Built in this draft")
-    text(slide, 0.85, 1.72, 4.15, 1.55, "• Two-page product-marketing site\n• Customer persona and product message\n• LangGraph order workflow\n• Sample menu, partial stock, retry scenarios", 14)
+    text(slide, 0.85, 1.72, 4.15, 1.75, "• Two-page product-marketing site\n• Customer persona and product message\n• LangGraph order workflow\n• Sample menu, partial stock, retry scenarios\n• Four offline workflow checks pass", 14)
     label(slide, 5.35, 1.35, "Complete before submission")
     text(slide, 5.35, 1.72, 4.25, 1.75, "• Add team and member names\n• Configure the Groq API key\n• Run and observe the app flow\n• Capture real screenshots and record the video\n• Update report with actual outcomes", 14)
     rect(slide, 0.85, 4.05, 8.78, 1.38, PALE_BLUE, PALE_BLUE, True)
     label(slide, 1.15, 4.3, "Video walkthrough order")
     text(slide, 1.15, 4.65, 8.0, 0.55, "Landing page → persona and message → product CTA → normal order → partial stock → explain limits", 14, BLUE, True)
-    text(slide, 0.9, 5.85, 8.5, 0.75, "Status note: landing and product pages launch locally; live AI order scenarios still need a Groq API key. Previews are schematic, not browser captures.", 11, MUTED)
+    text(slide, 0.9, 5.85, 8.5, 0.75, "Status note: landing and product pages launch locally; four offline flow checks pass. Live AI orders still need a Groq API key. Previews are schematic, not browser captures.", 11, MUTED)
 
     prs.save(OUTPUT)
     print(OUTPUT)

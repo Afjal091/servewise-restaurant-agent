@@ -26,17 +26,19 @@ Set `GROQ_MODEL` to override the default model. The API is used for intent extra
 
 ## Demo path
 
-From the landing page, choose **Explore the product and try a demo order**. On the product page, choose a workflow scenario and submit an order. To show partial availability, order more masala dosas than the two listed in stock and accept the offered quantity. The other scenarios seed controlled kitchen or serving failures.
+From the landing page, choose **Explore the product and try a demo order**. On the product page, choose a workflow scenario and submit an order. To show partial availability, order more masala dosas than the two listed in stock and accept the offered quantity. **Kitchen and serving recovery** combines both retries; **Retry-limit failure** demonstrates safe cancellation after the retry budget is used.
+
+Run the deterministic workflow scenarios without a Groq key: `python test_scenarios.py`. These checks use a small fake intent extractor, so they verify graph transitions and retry accounting rather than LLM response quality.
 
 ## Project materials
 
 - `PROJECT_BRIEF.md` — problem, users, scope, and success criteria.
 - `AI_USAGE_LOG.md` — AI tools used while building and what they contributed.
-- `DEMO_SCRIPT.md` — repeatable video walkthrough.
+- `test_scenarios.py` — offline deterministic checks for partial orders, recovery, and retry exhaustion.
 - `app.py` — Main promotional page.
 - `pages/1_Product_Demo.py` — Product detail page and live prototype.
 - `servewise/agent.py` — LangGraph workflow and menu rules.
 
 ## Current implementation status
 
-The Streamlit landing and product pages have been launched locally and the page content has been reviewed. The live AI order flow has not been evaluated because it needs a Groq API key. Add team details and actual order-flow evidence to the report and slides before submission. The supplied capstone report is a course form, and the supplied PowerPoint is a brief workbook containing examples and blank work pages; neither is a finished project deck.
+The Streamlit landing and product pages have been launched locally. Four offline workflow checks pass using a fake extractor; the live AI order flow has not been evaluated because it needs a Groq API key. Add team details and live order-flow evidence to the report and slides before submission. The PPTX, report, and recorded demo video are separate course submission materials and are not stored in this source repository. The supplied capstone report is a course form, and the supplied PowerPoint is a brief workbook containing examples and blank work pages; neither is a finished project deck.

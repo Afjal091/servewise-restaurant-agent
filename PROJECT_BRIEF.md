@@ -40,7 +40,7 @@ Independent café owners considering a clearer way to handle takeaway orders; cu
 - A completed order shows a deterministic subtotal.
 - Out-of-scope messages do not trigger a food order.
 
-These criteria are targets. The landing and product pages have been launched locally; order-flow results are not claimed until the live scenarios are run and checked.
+These criteria are targets. The landing and product pages have been launched locally, and four offline workflow checks pass using a fake extractor. Live order-flow results are not claimed until the scenarios are run with the hosted model.
 
 ## Deliberate limits
 
