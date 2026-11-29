@@ -75,25 +75,25 @@ status_label = STATUS_LABELS.get(status, status.replace("_", " ").title())
 
 chat_col, detail_col = st.columns([1.3, 0.82], gap="large")
 with chat_col:
-    st.markdown(
-        f'<div class="sw-order-shell"><div class="sw-chat-title">Your order conversation <span class="sw-status" style="float:right">{status_label}</span></div><div class="sw-chat-sub">Sample restaurant · One dish per session · No real order will be placed</div>',
-        unsafe_allow_html=True,
-    )
-    if not current["messages"]:
+    with st.container(border=True):
         st.markdown(
-            '<div class="sw-confirm" style="margin:.6rem 0 1rem"><strong>Try this:</strong> “Can I have ten masala dosas?”<br>There are two in sample stock, so the assistant will offer the available quantity.</div>',
+            f'<div class="sw-chat-title">Your order conversation <span class="sw-status" style="float:right">{status_label}</span></div><div class="sw-chat-sub">Sample restaurant · One dish per session · No real order will be placed</div>',
             unsafe_allow_html=True,
         )
-    for message in current["messages"]:
-        if getattr(message, "type", "") == "human":
-            with st.chat_message("user", avatar="🧑"):
-                st.write(message.content)
-        elif getattr(message, "type", "") == "ai":
-            with st.chat_message("assistant", avatar="🍽️"):
-                st.write(message.content)
-    if not os.getenv("GROQ_API_KEY"):
-        st.info("**AI ordering is ready to connect.** Add a Groq API key to `.env` to process an order. The sample menu and product preview are available without a key.")
-    st.markdown("</div>", unsafe_allow_html=True)
+        if not current["messages"]:
+            st.markdown(
+                '<div class="sw-confirm" style="margin:.6rem 0 1rem"><strong>Try this:</strong> “Can I have ten masala dosas?”<br>There are two in sample stock, so the assistant will offer the available quantity.</div>',
+                unsafe_allow_html=True,
+            )
+        for message in current["messages"]:
+            if getattr(message, "type", "") == "human":
+                with st.chat_message("user", avatar="🧑"):
+                    st.write(message.content)
+            elif getattr(message, "type", "") == "ai":
+                with st.chat_message("assistant", avatar="🍽️"):
+                    st.write(message.content)
+        if not os.getenv("GROQ_API_KEY"):
+            st.info("**AI ordering is ready to connect.** Add a Groq API key to `.env` to process an order. The sample menu and product preview are available without a key.")
 
     if status not in ("complete", "cancelled"):
         prompt = st.chat_input("Write a dish and quantity, e.g. two masala dosas")
@@ -120,31 +120,32 @@ with chat_col:
                     st.error(f"The order could not be processed ({type(exc).__name__}). Check the API key and configured model.")
 
 with detail_col:
-    st.markdown('<div class="sw-receipt-card"><div class="sw-section-kicker">Order summary</div>', unsafe_allow_html=True)
-    st.markdown(f'<div class="sw-receipt-label">Current status</div><div class="sw-receipt-value">{status_label}</div>', unsafe_allow_html=True)
-    if current["order"]["dish_name"]:
-        order = current["order"]
-        st.markdown(
-            f'<div class="sw-menu-card"><div class="sw-menu-emoji">{MENU_ICONS.get(order["dish_name"], "🍽️")}</div><div><div class="sw-menu-name">{order["dish_name"].title()}</div><div class="sw-menu-desc">Quantity: {order["quantity"]}</div></div><div class="sw-menu-cost">₹{order["unit_price_inr"]}<span class="sw-stock">per item</span></div></div>',
-            unsafe_allow_html=True,
-        )
-        total = order["quantity"] * order["unit_price_inr"]
-    else:
-        total = 0
-        st.markdown('<div class="sw-card-copy">Your order will appear here after you tell us what you would like.</div>', unsafe_allow_html=True)
-    st.markdown(f'<div class="sw-receipt-total"><small>Estimated sample total</small><strong>₹{total}</strong></div>', unsafe_allow_html=True)
-    hint = STATUS_HINTS.get(status, "The assistant is moving through the sample service flow.")
-    st.markdown(f'<div class="sw-card-copy">{hint}</div></div>', unsafe_allow_html=True)
+    with st.container(border=True):
+        st.markdown('<div class="sw-section-kicker">Order summary</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="sw-receipt-label">Current status</div><div class="sw-receipt-value">{status_label}</div>', unsafe_allow_html=True)
+        if current["order"]["dish_name"]:
+            order = current["order"]
+            st.markdown(
+                f'<div class="sw-menu-card"><div class="sw-menu-emoji">{MENU_ICONS.get(order["dish_name"], "🍽️")}</div><div><div class="sw-menu-name">{order["dish_name"].title()}</div><div class="sw-menu-desc">Quantity: {order["quantity"]}</div></div><div class="sw-menu-cost">₹{order["unit_price_inr"]}<span class="sw-stock">per item</span></div></div>',
+                unsafe_allow_html=True,
+            )
+            total = order["quantity"] * order["unit_price_inr"]
+        else:
+            total = 0
+            st.markdown('<div class="sw-card-copy">Your order will appear here after you tell us what you would like.</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="sw-receipt-total"><small>Estimated sample total</small><strong>₹{total}</strong></div>', unsafe_allow_html=True)
+        hint = STATUS_HINTS.get(status, "The assistant is moving through the sample service flow.")
+        st.markdown(f'<div class="sw-card-copy">{hint}</div>', unsafe_allow_html=True)
 
-    st.markdown('<div style="height:.9rem"></div><div class="sw-receipt-card"><div class="sw-section-kicker">Sample menu</div>', unsafe_allow_html=True)
-    for item in MENU:
-        stock_text = "Sold out" if item.stock == 0 else f"{item.stock} available"
-        stock_class = "sw-stock low" if item.stock <= 2 else "sw-stock"
-        st.markdown(
-            f'<div class="sw-menu-card"><div class="sw-menu-emoji">{MENU_ICONS[item.name]}</div><div><div class="sw-menu-name">{item.name.title()}</div><div class="sw-menu-desc">{item.description}</div></div><div class="sw-menu-cost">₹{item.price_inr}<span class="{stock_class}">{stock_text}</span></div></div>',
-            unsafe_allow_html=True,
-        )
-    st.markdown('</div>', unsafe_allow_html=True)
+    with st.container(border=True):
+        st.markdown('<div class="sw-section-kicker">Sample menu</div>', unsafe_allow_html=True)
+        for item in MENU:
+            stock_text = "Sold out" if item.stock == 0 else f"{item.stock} available"
+            stock_class = "sw-stock low" if item.stock <= 2 else "sw-stock"
+            st.markdown(
+                f'<div class="sw-menu-card"><div class="sw-menu-emoji">{MENU_ICONS[item.name]}</div><div><div class="sw-menu-name">{item.name.title()}</div><div class="sw-menu-desc">{item.description}</div></div><div class="sw-menu-cost">₹{item.price_inr}<span class="{stock_class}">{stock_text}</span></div></div>',
+                unsafe_allow_html=True,
+            )
 
 st.markdown(
     '<div class="sw-footer">Demo values are fictional. Kitchen and serving steps are simulated; no restaurant, payment, or inventory system is connected.</div>',

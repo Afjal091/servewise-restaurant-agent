@@ -32,10 +32,11 @@ From the landing page, choose **Explore the product and try a demo order**. On t
 
 - `PROJECT_BRIEF.md` — problem, users, scope, and success criteria.
 - `AI_USAGE_LOG.md` — AI tools used while building and what they contributed.
+- `DEMO_SCRIPT.md` — repeatable video walkthrough.
 - `app.py` — Main promotional page.
 - `pages/1_Product_Demo.py` — Product detail page and live prototype.
 - `servewise/agent.py` — LangGraph workflow and menu rules.
 
 ## Current implementation status
 
-This is an implementation draft. The Streamlit pages have been launched locally; the AI order interaction has not been evaluated because it requires a Groq API key. Add team details and actual evaluation evidence before submission. The PPTX, report, and demo video are maintained as separate course submission materials and are not part of this source repository.
+The Streamlit landing and product pages have been launched locally and the page content has been reviewed. The live AI order flow has not been evaluated because it needs a Groq API key. Add team details and actual order-flow evidence to the report and slides before submission. The supplied capstone report is a course form, and the supplied PowerPoint is a brief workbook containing examples and blank work pages; neither is a finished project deck.

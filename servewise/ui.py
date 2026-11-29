@@ -53,6 +53,7 @@ div[data-testid="stButton"] button:hover { border-color:var(--sw-green)!importan
 .sw-section-title { color:var(--sw-ink);font-family:'Manrope',sans-serif;font-size:1.85rem;line-height:1.1;font-weight:800;letter-spacing:-.05em; }
 .sw-section-note { color:var(--sw-muted);font-size:.88rem; }
 .sw-feature-card,.sw-step-card,.sw-persona-card,.sw-menu-card,.sw-order-shell,.sw-receipt-card { background:var(--sw-card);border:1px solid var(--sw-line);border-radius:22px;padding:1.25rem;height:100%;box-shadow:0 5px 20px #18372b07; }
+div[data-testid="stVerticalBlockBorderWrapper"] { background:var(--sw-card);border:1px solid var(--sw-line);border-radius:22px;padding:1.05rem 1.15rem .8rem;box-shadow:0 5px 20px #18372b07; }
 .sw-feature-icon { display:grid;place-items:center;width:2.45rem;height:2.45rem;background:#edf3e4;border-radius:13px;font-size:1.15rem;margin-bottom:.95rem; }
 .sw-card-title { color:var(--sw-ink);font-family:'Manrope',sans-serif;font-weight:800;font-size:1.02rem;margin-bottom:.38rem; }
 .sw-card-copy { color:var(--sw-muted);font-size:.88rem;line-height:1.55; }

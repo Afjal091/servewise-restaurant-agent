@@ -164,7 +164,7 @@ def main():
     rect(slide, 7.65, 4.55, 1.35, 0.38, BLUE, BLUE, True)
     text(slide, 7.75, 4.61, 1.15, 0.2, "TRY DEMO →", 8, WHITE, True, PP_ALIGN.CENTER)
     text(slide, 0.95, 5.55, 8.5, 0.8, "Below the hero: three product benefits, the order workflow, an illustrative café-owner persona, and a clear statement of prototype limits.", 14)
-    text(slide, 0.95, 6.45, 8.4, 0.28, "Schematic preview from the current implementation draft; capture a browser screenshot after runtime setup.", 9, MUTED)
+    text(slide, 0.95, 6.45, 8.4, 0.28, "Schematic of the refreshed landing-page layout; this is not a browser capture.", 9, MUTED)
 
     slide = body_slide(prs, 6, "Product detail page  |  CTA destination")
     text(slide, 8.4, 1.18, 1.25, 0.2, "PAGE PREVIEW", 8, MUTED, True, PP_ALIGN.RIGHT)
@@ -213,7 +213,7 @@ def main():
     rect(slide, 0.85, 4.05, 8.78, 1.38, PALE_BLUE, PALE_BLUE, True)
     label(slide, 1.15, 4.3, "Video walkthrough order")
     text(slide, 1.15, 4.65, 8.0, 0.55, "Landing page → persona and message → product CTA → normal order → partial stock → explain limits", 14, BLUE, True)
-    text(slide, 0.9, 5.85, 8.5, 0.75, "Status note: source code and document drafts are prepared, but the app has not been run or evaluated in this environment. Do not present the previews as captured runtime screenshots.", 11, MUTED)
+    text(slide, 0.9, 5.85, 8.5, 0.75, "Status note: landing and product pages launch locally; live AI order scenarios still need a Groq API key. Previews are schematic, not browser captures.", 11, MUTED)
 
     prs.save(OUTPUT)
     print(OUTPUT)
