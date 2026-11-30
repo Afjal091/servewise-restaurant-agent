@@ -30,15 +30,15 @@ From the landing page, choose **Explore the product and try a demo order**. On t
 
 Run the deterministic workflow scenarios without a Groq key: `python test_scenarios.py`. These checks use a small fake intent extractor, so they verify graph transitions and retry accounting rather than LLM response quality.
 
-## Project materials
+## Project structure
 
-- `PROJECT_BRIEF.md` — problem, users, scope, and success criteria.
-- `AI_USAGE_LOG.md` — AI tools used while building and what they contributed.
-- `test_scenarios.py` — offline deterministic checks for partial orders, recovery, and retry exhaustion.
-- `app.py` — Main promotional page.
-- `pages/1_Product_Demo.py` — Product detail page and live prototype.
-- `servewise/agent.py` — LangGraph workflow and menu rules.
+- `app.py` — promotional landing page.
+- `pages/1_Product_Demo.py` — interactive product walkthrough and ordering prototype.
+- `servewise/agent.py` — LangGraph workflow and order rules.
+- `servewise/menu.py` — sample menu, prices, stock, and item matching.
+- `test_scenarios.py` — offline checks for partial orders, recovery, and retry limits.
+- `requirements.txt` — Python dependencies.
 
 ## Current implementation status
 
-The Streamlit landing and product pages have been launched locally. Five offline workflow checks pass using a fake extractor; the live AI order flow has not been evaluated because it needs a Groq API key. Add team details and live order-flow evidence to the report and slides before submission. The PPTX, report, and recorded demo video are separate course submission materials and are not stored in this source repository. The supplied capstone report is a course form, and the supplied PowerPoint is a brief workbook containing examples and blank work pages; neither is a finished project deck.
+The normal order path has been exercised with a live Groq request: two masala dosas were recognized, checked against the sample stock, and completed with a sample total of ₹240. Failure and retry scenarios are deterministic simulations and have been checked offline; they do not represent live kitchen or restaurant operations. Course reports, presentations, AI usage notes, and demo materials are maintained separately from this source repository.
