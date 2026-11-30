@@ -108,6 +108,19 @@ class RestaurantScenarioTests(unittest.TestCase):
         )
         self.assertEqual(state["cook_retries_left"], 0)
 
+    def test_cooking_failure_invites_customer_to_choose_another_dish(self):
+        state = run_scripted_order(
+            ["2 masala dosas", "1 vegetable biryani"],
+            "Cooking failure",
+        )
+        assistant_text = " ".join(
+            message.content for message in state["messages"] if getattr(message, "type", "") == "ai"
+        )
+        self.assertIn("Please choose another item", assistant_text)
+        self.assertEqual(state["status"], "complete")
+        self.assertEqual(state["order"]["dish_name"], "vegetable biryani")
+        self.assertEqual(state["final_result"], "COMPLETED: ₹190")
+
     def test_customer_can_accept_a_partial_quantity(self):
         state = run_scripted_order(["10 masala dosas", "Yes, that works"])
         self.assertEqual(state["status"], "complete")

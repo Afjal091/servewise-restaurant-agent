@@ -26,7 +26,7 @@ Set `GROQ_MODEL` to override the default model. The API is used for intent extra
 
 ## Demo path
 
-From the landing page, choose **Explore the product and try a demo order**. On the product page, choose a workflow scenario and submit an order. To show partial availability, order more masala dosas than the two listed in stock and accept the offered quantity. **Kitchen and serving recovery** combines both retries; **Retry-limit failure** demonstrates safe cancellation after the retry budget is used.
+From the landing page, choose **Explore the product and try a demo order**. On the product page, choose a workflow scenario and submit an order. To show partial availability, order more masala dosas than the two listed in stock and accept the offered quantity. **Kitchen and serving recovery** combines both retries; **Cooking failure** asks for another dish after the kitchen retry limit; **Retry-limit failure** demonstrates safe cancellation after serving recovery limits are used.
 
 Run the deterministic workflow scenarios without a Groq key: `python test_scenarios.py`. These checks use a small fake intent extractor, so they verify graph transitions and retry accounting rather than LLM response quality.
 
@@ -41,4 +41,4 @@ Run the deterministic workflow scenarios without a Groq key: `python test_scenar
 
 ## Current implementation status
 
-The Streamlit landing and product pages have been launched locally. Four offline workflow checks pass using a fake extractor; the live AI order flow has not been evaluated because it needs a Groq API key. Add team details and live order-flow evidence to the report and slides before submission. The PPTX, report, and recorded demo video are separate course submission materials and are not stored in this source repository. The supplied capstone report is a course form, and the supplied PowerPoint is a brief workbook containing examples and blank work pages; neither is a finished project deck.
+The Streamlit landing and product pages have been launched locally. Five offline workflow checks pass using a fake extractor; the live AI order flow has not been evaluated because it needs a Groq API key. Add team details and live order-flow evidence to the report and slides before submission. The PPTX, report, and recorded demo video are separate course submission materials and are not stored in this source repository. The supplied capstone report is a course form, and the supplied PowerPoint is a brief workbook containing examples and blank work pages; neither is a finished project deck.

@@ -54,6 +54,7 @@ def initial_state(scenario: str = "Normal service") -> OrderState:
         "One serving retry": (0, 1),
         "Kitchen and serving recovery": (1, 1),
         "Retry-limit failure": (1, 2),
+        "Cooking failure": (3, 0),
     }
     cook_failures, serve_failures = failure_plan.get(scenario, (0, 0))
     return {
@@ -232,10 +233,11 @@ def _cook(state: OrderState) -> dict:
             )
         return _say(
             state,
-            "I’m sorry; the kitchen couldn’t prepare this order. The order is cancelled.",
+            "I’m sorry; the kitchen couldn’t prepare that dish after its retries. Please choose another item from the menu.",
+            order={"dish_name": "", "quantity": 0, "available_quantity": 0, "unit_price_inr": 0},
             demo_cook_failures_left=remaining_failures,
-            status="cancelled",
-            final_result="NOT COMPLETED: kitchen retries exhausted",
+            status="awaiting_customer",
+            final_result="",
         )
 
     return _say(state, "Your order is ready. I’m sending it for serving.", status="ready")

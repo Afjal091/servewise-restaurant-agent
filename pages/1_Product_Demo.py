@@ -29,6 +29,7 @@ SCENARIOS = (
     "One serving retry",
     "Kitchen and serving recovery",
     "Retry-limit failure",
+    "Cooking failure",
 )
 STATUS_LABELS = {
     "new": "Ready for an order",
