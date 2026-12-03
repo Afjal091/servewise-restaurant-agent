@@ -31,7 +31,7 @@ From the landing page, choose **Try the demo**. On the order desk, choose a work
 
 Run the deterministic workflow scenarios without a Groq key: `venv\Scripts\python test_scenarios.py`. These checks use a small fake intent extractor, so they verify graph transitions and retry accounting rather than LLM response quality.
 
-## Project materials
+## Project structure
 
 - `PROJECT_BRIEF.md` — problem, users, scope, and success criteria.
 - `DESIGN.md` — visual direction, component system, responsive behavior, and accessibility notes.
@@ -42,7 +42,10 @@ Run the deterministic workflow scenarios without a Groq key: `venv\Scripts\pytho
 - `servewise/landing.py`, `servewise/ordering.py` — page content and interactions.
 - `servewise/ui.py` + `servewise/theme-*.css` — shared components and responsive design system.
 - `servewise/agent.py` — LangGraph workflow and menu rules.
+- `servewise/menu.py` — sample menu, prices, stock, and item matching.
+- `requirements.txt` — Python dependencies.
 
 ## Current implementation status
 
-The landing page and order desk run locally on Streamlit 1.67. The live Groq flow has been exercised end to end: a five-dosa request produced a two-dosa partial offer, acceptance completed the order for ₹240, and a one-chicken-burger chat request completed for ₹220. The **One kitchen retry** scenario was also exercised through a partial acceptance and kitchen recovery. All five deterministic workflow checks pass. Desktop, tablet, and mobile layouts were checked at 1440, 1024, 768, and 390 pixels, including the mobile bill bar, scenario reset, navigation anchors, and honest no-key preview mode. Remaining course deliverables (report, final deck, recorded demo) are separate submission materials and are not stored here.
+(keep the PR's paragraph, adding main's disclaimer at the end:)
+... Failure and retry scenarios are deterministic simulations and do not represent live kitchen or restaurant operations.
