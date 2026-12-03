@@ -9,3 +9,4 @@ DEMO_SCRIPT.md
 *.mp4
 *.mov
 design.md
+venv/
