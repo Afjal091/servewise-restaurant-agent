@@ -1,7 +1,18 @@
 [theme]
 base = "light"
-primaryColor = "#276b4b"
-backgroundColor = "#f5f3ec"
-secondaryBackgroundColor = "#fffefa"
-textColor = "#18372b"
+primaryColor = "#173f2e"
+backgroundColor = "#f6f2e9"
+secondaryBackgroundColor = "#fffdf8"
+textColor = "#15251c"
 font = "sans serif"
+
+[server]
+enableStaticServing = true
+
+[browser]
+gatherUsageStats = false
+
+# The site uses its own in-page header navigation.
+# Hide Streamlit's automatic multipage sidebar so it cannot flash between pages.
+[client]
+showSidebarNavigation = false

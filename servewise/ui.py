@@ -1,108 +1,377 @@
-"""Shared visual system for the ServeWise demo pages."""
+"""Shared visual system for the ServeWise prototype.
+
+The direction is editorial hospitality rather than a generic SaaS dashboard:
+deep forest ink, warm paper, terracotta accents, a display serif for the big
+statements and a clean sans for the working interface.
+"""
+
+from __future__ import annotations
+
+import html
+import textwrap
+from pathlib import Path
+from typing import Iterable
 
 import streamlit as st
 
+from .menu import MENU, MenuItem
 
-GLOBAL_CSS = """
-<style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
-:root { --sw-ink:#18372b; --sw-green:#276b4b; --sw-green-dark:#153f2d; --sw-lime:#d8f17f; --sw-paper:#f5f3ec; --sw-card:#fffefa; --sw-muted:#66776c; --sw-line:#dedfd5; --sw-orange:#e88d61; }
-html, body, [class*="css"] { font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
-[data-testid="stAppViewContainer"] { background:var(--sw-paper); color:var(--sw-ink); }
-[data-testid="stHeader"] { background:transparent; }
-[data-testid="stToolbar"] { right:1rem; }
-.block-container { max-width:1200px; padding:1.35rem 2.2rem 4rem; }
-h1,h2,h3,h4 { color:var(--sw-ink); font-family:'Manrope','DM Sans',sans-serif; letter-spacing:-.035em; }
-h1 { font-size:clamp(2.5rem,5vw,4.25rem)!important; line-height:1.02!important; font-weight:800!important; }
-h2 { font-size:2.1rem!important; line-height:1.1!important; font-weight:800!important; }
-p,li { color:#44594d; }
-div[data-testid="stPageLink"] a, div[data-testid="stLinkButton"] a, div[data-testid="stButton"] button { border-radius:999px!important; font-weight:700!important; min-height:2.8rem; }
-div[data-testid="stPageLink"] a, div[data-testid="stLinkButton"] a { background:var(--sw-green)!important; color:#fff!important; border:1px solid var(--sw-green)!important; padding:.72rem 1.2rem!important; }
-div[data-testid="stPageLink"] a p, div[data-testid="stPageLink"] a span, div[data-testid="stLinkButton"] a p, div[data-testid="stLinkButton"] a span { color:#fff!important; }
-div[data-testid="stPageLink"] a:hover, div[data-testid="stLinkButton"] a:hover { background:var(--sw-green-dark)!important; border-color:var(--sw-green-dark)!important; }
-div[data-testid="stButton"] button { color:var(--sw-green-dark)!important; background:var(--sw-card)!important; border:1px solid var(--sw-line)!important; }
-div[data-testid="stButton"] button p { color:var(--sw-green-dark)!important; background:transparent!important; border:0!important; padding:0!important; }
-div[data-testid="stButton"] button:hover { border-color:var(--sw-green)!important; color:var(--sw-green-dark)!important; }
-[data-testid="stSidebar"] { background:#eeece3; border-right:1px solid var(--sw-line); }
-[data-testid="stSidebar"] h1,[data-testid="stSidebar"] h2,[data-testid="stSidebar"] h3 { color:var(--sw-ink); }
-[data-testid="stSidebarNav"] a, [data-testid="stSidebarNav"] a p, [data-testid="stSidebarNav"] span { color:var(--sw-ink)!important; }
-[data-testid="stSidebarNav"] a { border-radius:12px; margin:.15rem .5rem; }
-[data-testid="stSidebarNav"] a:hover { background:#e2e7dc!important; }
-[data-testid="stSidebarNav"] li[aria-current="page"] a { background:#dce9dc!important; font-weight:800!important; }
-[data-testid="stSidebar"] [data-baseweb="select"] > div { background:#fffefa!important; border-color:#cbd5c9!important; color:var(--sw-ink)!important; }
-[data-testid="stSidebar"] [data-baseweb="select"] input, [data-testid="stSidebar"] [data-baseweb="select"] div { color:var(--sw-ink); }
-[data-testid="stSidebar"] [data-baseweb="select"] svg { fill:var(--sw-ink)!important; }
-[data-testid="stSidebar"] [data-baseweb="select"]:focus-within > div { border-color:var(--sw-green)!important; box-shadow:0 0 0 2px #276b4b24!important; }
-[data-testid="stChatInput"] { border-color:#bfd0c3!important; border-radius:18px!important; background:var(--sw-card)!important; }
-[data-testid="stChatInput"] textarea { color:var(--sw-ink)!important; }
-[data-testid="stChatInput"] textarea::placeholder { color:#68786d!important; opacity:1!important; }
-[data-testid="stChatInput"] button { color:var(--sw-green-dark)!important; }
-[data-testid="stChatMessage"] { background:transparent; }
-.sw-brandbar { display:flex; align-items:center; gap:.7rem; margin:.1rem 0 2.3rem; }
-.sw-mark { display:grid; place-items:center; width:2.55rem; height:2.55rem; border-radius:13px; background:var(--sw-green); color:#fff; font-family:'Manrope',sans-serif; font-weight:800; font-size:1rem; letter-spacing:-.06em; box-shadow:0 5px 15px #276b4b2a; }
-.sw-brandname { color:var(--sw-ink); font-family:'Manrope',sans-serif; font-size:1.12rem; font-weight:800; letter-spacing:-.04em; }
-.sw-brandtag { color:var(--sw-muted); font-size:.73rem; margin-left:auto; border:1px solid var(--sw-line); border-radius:99px; padding:.35rem .72rem; background:#fffefa9c; }
-.sw-eyebrow { display:inline-flex; align-items:center; gap:.5rem; color:var(--sw-green); font-size:.75rem; text-transform:uppercase; letter-spacing:.12em; font-weight:800; margin-bottom:.8rem; }
-.sw-eyebrow:before { content:''; display:inline-block; width:.42rem; height:.42rem; background:var(--sw-orange); border-radius:50%; }
-.sw-copy { font-size:1.08rem; line-height:1.7; color:#526459; max-width:38rem; }
-.sw-hero-visual { min-height:425px; position:relative; overflow:hidden; border-radius:30px; background:radial-gradient(circle at 78% 18%,#e1f2b2 0 10%,transparent 11%),linear-gradient(145deg,#dfe9cf,#b8d3b9 55%,#8eb29a); padding:2rem; display:flex; align-items:center; justify-content:center; }
-.sw-orbit { position:absolute; border:1px solid #ffffff99; border-radius:50%; width:360px;height:360px;right:-65px;top:-94px; }
-.sw-orbit.orbit-two { width:480px;height:480px;right:-120px;top:-160px; }
-.sw-order-card { position:relative; width:min(100%,350px); background:var(--sw-card); border:1px solid #ffffffd9; border-radius:24px; padding:1.25rem; box-shadow:0 24px 55px #18372b27; transform:rotate(-2deg); }
-.sw-order-head { display:flex; align-items:center; justify-content:space-between; padding-bottom:.85rem; border-bottom:1px solid #eceee7; color:var(--sw-ink); font-weight:800; }
-.sw-live { background:#e6f3da; color:#387444; border-radius:99px; padding:.3rem .58rem; font-size:.66rem; letter-spacing:.06em; text-transform:uppercase; }
-.sw-dish-row { display:flex; align-items:center; gap:.8rem; padding:.95rem 0; }
-.sw-food-icon { display:grid; place-items:center; width:3rem;height:3rem; flex:0 0 auto; border-radius:15px; background:#f4e5cb; font-size:1.55rem; }
-.sw-dish-title { color:var(--sw-ink);font-weight:800; }
-.sw-dish-sub { color:var(--sw-muted);font-size:.77rem;margin-top:.15rem; }
-.sw-price { margin-left:auto; color:var(--sw-ink);font-weight:800; }
-.sw-confirm { background:#edf5e5; border-radius:15px; padding:.85rem .95rem; color:#355c3e; font-size:.85rem; line-height:1.5; }
-.sw-confirm strong { color:#235b36; }
-.sw-total { display:flex;justify-content:space-between;align-items:center;margin-top:1rem;padding-top:.9rem;border-top:1px dashed #d9dfd2;color:var(--sw-ink);font-weight:800; }
-.sw-float { position:absolute; z-index:2; border:1px solid #ffffffb8; background:#fffefa; border-radius:15px; padding:.65rem .85rem; box-shadow:0 12px 25px #18372b1c; color:var(--sw-ink);font-weight:700;font-size:.78rem; }
-.sw-float.top { top:2.2rem;left:1.15rem; }.sw-float.bottom { bottom:2rem;right:1rem; }
-.sw-section-head { display:flex;align-items:end;justify-content:space-between;gap:1rem;margin:3.2rem 0 1.15rem; }
-.sw-section-kicker { color:var(--sw-green);font-size:.72rem;text-transform:uppercase;letter-spacing:.13em;font-weight:800;margin-bottom:.45rem; }
-.sw-section-title { color:var(--sw-ink);font-family:'Manrope',sans-serif;font-size:1.85rem;line-height:1.1;font-weight:800;letter-spacing:-.05em; }
-.sw-section-note { color:var(--sw-muted);font-size:.88rem; }
-.sw-feature-card,.sw-step-card,.sw-persona-card,.sw-menu-card,.sw-order-shell,.sw-receipt-card { background:var(--sw-card);border:1px solid var(--sw-line);border-radius:22px;padding:1.25rem;height:100%;box-shadow:0 5px 20px #18372b07; }
-div[data-testid="stVerticalBlockBorderWrapper"] { background:var(--sw-card);border:1px solid var(--sw-line);border-radius:22px;padding:1.05rem 1.15rem .8rem;box-shadow:0 5px 20px #18372b07; }
-.sw-feature-icon { display:grid;place-items:center;width:2.45rem;height:2.45rem;background:#edf3e4;border-radius:13px;font-size:1.15rem;margin-bottom:.95rem; }
-.sw-card-title { color:var(--sw-ink);font-family:'Manrope',sans-serif;font-weight:800;font-size:1.02rem;margin-bottom:.38rem; }
-.sw-card-copy { color:var(--sw-muted);font-size:.88rem;line-height:1.55; }
-.sw-step-card { position:relative;min-height:142px; }
-.sw-step-number { color:#9ab498;font-family:'Manrope';font-size:.8rem;font-weight:800;margin-bottom:.85rem; }
-.sw-footer { margin-top:3rem;border-top:1px solid var(--sw-line);padding:1.2rem 0;color:var(--sw-muted);font-size:.77rem; }
-.sw-page-title { font-family:'Manrope',sans-serif;font-size:2.65rem;font-weight:800;letter-spacing:-.055em;line-height:1.05;color:var(--sw-ink);margin:.25rem 0 .65rem; }
-.sw-page-copy { color:var(--sw-muted);line-height:1.6;max-width:54rem;margin-bottom:1.3rem; }
-.sw-status { display:inline-block;border-radius:99px;background:#e5f0de;color:#396542;padding:.35rem .65rem;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:800; }
-.sw-menu-card { display:flex;align-items:center;gap:.8rem;padding:.85rem;margin-bottom:.7rem; }
-.sw-menu-emoji { display:grid;place-items:center;flex:0 0 auto;width:2.8rem;height:2.8rem;border-radius:14px;background:#f3e7d2;font-size:1.35rem; }
-.sw-menu-name { color:var(--sw-ink);font-weight:800;font-size:.9rem; }
-.sw-menu-desc { color:var(--sw-muted);font-size:.73rem;margin-top:.12rem; }
-.sw-menu-cost { margin-left:auto;text-align:right;color:var(--sw-ink);font-weight:800;white-space:nowrap; }
-.sw-stock { display:block;font-size:.64rem;font-weight:700;color:#608067; }
-.sw-stock.low { color:#b56a44; }
-.sw-chat-title { color:var(--sw-ink);font-family:'Manrope';font-size:1.15rem;font-weight:800;margin-bottom:.2rem; }
-.sw-chat-sub { color:var(--sw-muted);font-size:.8rem;margin-bottom:1rem; }
-.sw-receipt-label { color:var(--sw-muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;font-weight:800; }
-.sw-receipt-value { color:var(--sw-ink);font-family:'Manrope';font-size:1.35rem;font-weight:800;margin:.25rem 0 1rem; }
-.sw-receipt-total { background:var(--sw-green-dark);color:white;border-radius:17px;padding:1rem;margin:1rem 0; }
-.sw-receipt-total small { display:block;color:#cce1ce;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em; }
-.sw-receipt-total strong { display:block;font-family:'Manrope';font-size:1.8rem;margin-top:.15rem; }
-.sw-prompt-chip { display:inline-block;border:1px solid var(--sw-line);background:#fffefa;border-radius:99px;padding:.5rem .75rem;color:#536659;font-size:.76rem;margin:.2rem .25rem .2rem 0; }
-@media(max-width:760px){ .block-container{padding:1rem 1rem 3rem}.sw-brandbar{margin-bottom:1.4rem}.sw-hero-visual{min-height:330px;margin-top:1.4rem;padding:1rem}.sw-float.top{left:.5rem}.sw-float.bottom{right:.4rem}.sw-section-head{display:block}.sw-section-title{font-size:1.6rem}.sw-brandtag{font-size:.62rem} }
-</style>
+
+# ---------------------------------------------------------------------------
+# Identity and content metadata
+# ---------------------------------------------------------------------------
+
+MENU_META: dict[str, dict[str, str]] = {
+    "paneer butter masala": {
+        "image": "paneer-alt.jpg",
+        "alt": "Paneer butter masala in a dark bowl under soft light",
+        "diet": "Vegetarian",
+        "note": "Mild tomato & butter",
+    },
+    "chicken burger": {
+        "image": "burger.jpg",
+        "alt": "A stacked chicken burger on a warm-toned background",
+        "diet": "Chicken",
+        "note": "Grilled patty & lettuce",
+    },
+    "vegetable biryani": {
+        "image": "biryani.jpg",
+        "alt": "A bowl of vegetable biryani with herbs and spice",
+        "diet": "Vegetarian",
+        "note": "Spiced rice & vegetables",
+    },
+    "masala dosa": {
+        "image": "dosa.jpg",
+        "alt": "A crisp golden masala dosa beside chutneys",
+        "diet": "Vegetarian",
+        "note": "Crisp dosa & potato masala",
+    },
+    "white sauce pasta": {
+        "image": "pasta.jpg",
+        "alt": "A bowl of creamy white sauce pasta",
+        "diet": "Vegetarian",
+        "note": "Creamy & sold out today",
+    },
+}
+
+CATEGORY_OPTIONS = ("All dishes", "Vegetarian", "Chicken", "Sold out")
+
+STATUS_LABELS = {
+    "new": "Ready for an order",
+    "awaiting_customer": "Waiting for your choice",
+    "checking_order": "Checking availability",
+    "confirmed": "Order confirmed",
+    "cook_retry": "Kitchen retry",
+    "ready": "Ready to serve",
+    "serve_retry": "Serving retry",
+    "complete": "Order complete",
+    "cancelled": "Session closed",
+}
+
+STATUS_TONES = {
+    "new": "idle",
+    "awaiting_customer": "attention",
+    "checking_order": "active",
+    "confirmed": "active",
+    "cook_retry": "retry",
+    "ready": "active",
+    "serve_retry": "retry",
+    "complete": "done",
+    "cancelled": "closed",
+}
+
+STATUS_HINTS = {
+    "new": "Choose from the sample menu and send an order when you are ready.",
+    "awaiting_customer": "Pick an available quantity, or choose another dish.",
+    "checking_order": "Menu match and sample stock are being checked in Python.",
+    "confirmed": "The order is confirmed and moving through the simulated kitchen.",
+    "cook_retry": "The kitchen hit a planned demo failure and is retrying.",
+    "ready": "The dish is prepared. The next step is a simulated serving handoff.",
+    "serve_retry": "A simulated serving failure triggered a remake and retry.",
+    "complete": "The bill above is quantity × the listed sample price.",
+    "cancelled": "This sample session ended. Reset it to try another service path.",
+}
+
+PROGRESS_LABELS = ("Request", "Availability", "Kitchen", "Serving")
+
+# The status-to-step map is intentionally explicit rather than inferred from
+# copy, so the visual progress rail can never get ahead of the workflow.
+STATUS_STEPS = {
+    "new": 0,
+    "awaiting_customer": 1,
+    "checking_order": 1,
+    "confirmed": 2,
+    "cook_retry": 2,
+    "ready": 3,
+    "serve_retry": 3,
+    "complete": 4,
+    "cancelled": 4,
+}
+
+SCENARIOS = (
+    "Normal service",
+    "One kitchen retry",
+    "One serving retry",
+    "Kitchen and serving recovery",
+    "Retry-limit failure",
+    "Cooking failure",
+)
+
+PAGE_NAMES = {
+    "home": "ServeWise",
+    "demo": "ServeWise | Order desk",
+}
+
+NAV_LINKS = {
+    "home": (
+        ("Menu", "#menu-preview"),
+        ("How it works", "#how-it-works"),
+        ("Boundaries", "#boundaries"),
+    ),
+    "demo": (
+        ("Menu", "#menu"),
+        ("Conversation", "#conversation"),
+        ("Bill", "#ticket"),
+    ),
+}
+
+
+# ---------------------------------------------------------------------------
+# Small utilities
+# ---------------------------------------------------------------------------
+
+def money(value: int | float) -> str:
+    return f"₹{int(value):,}"
+
+
+def esc(value: object) -> str:
+    return html.escape(str(value), quote=True)
+
+
+def clean_html(markup: str) -> str:
+    """Remove source indentation so Markdown never treats HTML as code blocks."""
+    dedented = textwrap.dedent(markup)
+    return "\n".join(line.lstrip() for line in dedented.splitlines())
+
+
+def render_html(markup: str, **kwargs) -> None:
+    kwargs.pop("unsafe_allow_html", None)
+    st.markdown(clean_html(markup), unsafe_allow_html=True, **kwargs)
+
+
+def image_url(filename: str) -> str:
+    return f"/app/static/{filename}"
+
+
+def display_name(name: str) -> str:
+    return name.title()
+
+
+def stock_state(item: MenuItem) -> tuple[str, str]:
+    """Return a human label and a visual tone for sample stock."""
+    if item.stock == 0:
+        return "Sold out", "sold"
+    if item.stock <= 2:
+        return f"Only {item.stock} left", "low"
+    return f"{item.stock} available", "ok"
+
+
+_ICONS = {
+    "arrow-right": '<path d="M4.5 12h14M13 6.5l5.5 5.5L13 17.5"/>',
+    "arrow-left": '<path d="M19.5 12h-14M11 6.5 5.5 12l5.5 5.5"/>',
+    "arrow-up-right": '<path d="M6.5 17.5 17.5 6.5M8.5 6.5h9v9"/>',
+    "check": '<path d="m5 12.5 4.5 4.5L19 6.8"/>',
+    "x": '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+    "chevron-down": '<path d="m6.5 9.5 5.5 5 5.5-5"/>',
+    "chat": '<path d="M20.5 11.5a8.2 8.2 0 0 1-9 8.2L5 21l1.4-5.8a8.3 8.3 0 1 1 14.1-3.7Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/>',
+    "receipt": '<path d="M6.5 3.5h11v17l-2.2-1.5-2.2 1.5-2.2-1.5L8.7 20.5 6.5 19V3.5Z"/><path d="M9.5 8h5M9.5 11.5h5M9.5 15h3"/>',
+    "shield": '<path d="M12 3.5 19 6v5.4c0 4.2-2.7 7.5-7 9.1-4.3-1.6-7-4.9-7-9.1V6l7-2.5Z"/><path d="m9 12 2 2 4-4"/>',
+    "clock": '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    "leaf": '<path d="M20 4C11 4.5 5.5 8 5.5 14.5c0 2.5 1.8 4.5 4.5 4.5C16 19 19.5 12 20 4Z"/><path d="M4 21c2-6 6-9.5 11-12"/>',
+    "bag": '<path d="M5 8.5h14l-1 12H6L5 8.5Z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>',
+    "knife": '<path d="M4.5 19.5 19 5l-2-2-9.5 9.5-3 7Z"/><path d="m10 9 3 3"/>',
+    "users": '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 20c.4-3.4 2.4-5.5 5.5-5.5s5.1 2.1 5.5 5.5"/><path d="M16 5.8a2.7 2.7 0 0 1 0 5.2M17.5 20c-.2-2.3-1-4-2.5-5"/>',
+    "spark": '<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>',
+    "lock": '<rect x="5.5" y="10.5" width="13" height="10" rx="1.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+}
+
+
+def icon(name: str, size: int = 18, cls: str = "") -> str:
+    body = _ICONS.get(name, _ICONS["arrow-right"])
+    classes = f"sw-icon {cls}".strip()
+    return (
+        f'<svg class="{classes}" width="{size}" height="{size}" viewBox="0 0 24 24" '
+        f'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" '
+        f'stroke-linejoin="round" aria-hidden="true" focusable="false">{body}</svg>'
+    )
+
+
+def status_pill(status: str, compact: bool = False) -> str:
+    label = STATUS_LABELS.get(status, status.replace("_", " ").title())
+    tone = STATUS_TONES.get(status, "idle")
+    compact_class = " sw-status--compact" if compact else ""
+    return (
+        f'<span class="sw-status sw-status--{tone}{compact_class}">'
+        f'<span class="sw-status-dot" aria-hidden="true"></span>{esc(label)}</span>'
+    )
+
+
+def eyebrow(text: str, light: bool = False) -> str:
+    cls = "sw-kicker sw-kicker--light" if light else "sw-kicker"
+    return f'<div class="{cls}">{esc(text)}</div>'
+
+
+def photo(filename: str, alt: str, cls: str = "", loading: str = "lazy") -> str:
+    return (
+        f'<img class="{cls}" src="{image_url(filename)}" alt="{esc(alt)}" '
+        f'loading="{loading}" decoding="async">'
+    )
+
+
+def section_head(kicker: str, title: str, copy: str = "", light: bool = False) -> str:
+    copy_html = f'<p class="sw-sec-copy">{esc(copy)}</p>' if copy else ""
+    return (
+        f'<div class="sw-sec-head">'
+        f'<div>{eyebrow(kicker, light=light)}<h2 class="sw-h2">{title}</h2></div>'
+        f'{copy_html}</div>'
+    )
+
+
+def footer_html() -> str:
+    return f"""
+<footer class="sw-site-footer">
+  <div class="sw-footer-brand">
+    <a class="sw-brand" href="/" aria-label="ServeWise home">
+      <span class="sw-mark" aria-hidden="true">S</span>
+      <span class="sw-wordmark">ServeWise</span>
+    </a>
+    <p>Conversational order clarity for small restaurant teams.</p>
+  </div>
+  <div class="sw-footer-col">
+    <div class="sw-footer-label">Explore</div>
+    <a href="/Product_Demo">Order desk</a>
+    <a href="/#how-it-works">Service flow</a>
+    <a href="/#boundaries">Honest boundaries</a>
+  </div>
+  <div class="sw-footer-col">
+    <div class="sw-footer-label">Built with</div>
+    <span>Streamlit</span>
+    <span>LangGraph</span>
+    <span>Groq</span>
+  </div>
+  <div class="sw-footer-base">
+    <span>A classroom prototype · Sample data · No real orders or payments</span>
+    <span>Food photography from <a href="https://www.pexels.com" target="_blank" rel="noreferrer">Pexels</a></span>
+  </div>
+</footer>
 """
 
 
-def apply_theme() -> None:
-    st.markdown(GLOBAL_CSS, unsafe_allow_html=True)
+def progress_html(status: str) -> str:
+    """Compact four-stage rail for the order ticket."""
+    if status == "cancelled":
+        return (
+            '<div class="sw-progress sw-progress--closed" role="status">'
+            f'<div class="sw-progress-closed">{icon("x", 14)}'
+            '<span>Session ended before service completed</span></div></div>'
+        )
+
+    reached = STATUS_STEPS.get(status, 0)
+    items = []
+    for index, label in enumerate(PROGRESS_LABELS):
+        classes = ["sw-progress-step"]
+        state = ""
+        if status == "complete" or index < reached:
+            classes.append("is-done")
+        elif index == reached:
+            classes.append("is-current")
+            state = ' aria-current="step"'
+        if status in ("cook_retry", "serve_retry") and index == max(0, reached - 1):
+            classes.append("is-retry")
+        mark = icon("check", 9) if (status == "complete" or index < reached) else ""
+        items.append(
+            f'<div class="{" ".join(classes)}"{state}>'
+            f'<span class="sw-progress-dot">{mark}</span>'
+            f'<span class="sw-progress-label">{esc(label)}</span></div>'
+        )
+    return f'<div class="sw-progress" role="list" aria-label="Order progress">{"".join(items)}</div>'
 
 
-def brand_bar(tag: str = "Restaurant ordering, made clearer") -> None:
-    st.markdown(
-        f"""<div class="sw-brandbar"><div class="sw-mark">SW</div><div class="sw-brandname">ServeWise</div><div class="sw-brandtag">{tag}</div></div>""",
-        unsafe_allow_html=True,
+def menu_categories(item: MenuItem) -> Iterable[str]:
+    meta = MENU_META.get(item.name, {})
+    labels = ["All dishes"]
+    if meta.get("diet") == "Vegetarian":
+        labels.append("Vegetarian")
+    if meta.get("diet") == "Chicken":
+        labels.append("Chicken")
+    if item.stock == 0:
+        labels.append("Sold out")
+    return labels
+
+
+def filtered_menu(category: str) -> tuple[MenuItem, ...]:
+    if category == "All dishes":
+        return MENU
+    if category == "Sold out":
+        return tuple(item for item in MENU if item.stock == 0)
+    return tuple(
+        item
+        for item in MENU
+        if MENU_META.get(item.name, {}).get("diet", "") == category
     )
 
+
+def render_site_header(active: str = "home") -> None:
+    links = "".join(
+        f'<a href="{href}">{esc(label)}</a>' for label, href in NAV_LINKS.get(active, ())
+    )
+    if active == "demo":
+        cta = (
+            f'<a class="sw-nav-cta sw-nav-cta--ghost" href="/">'
+            f'{icon("arrow-left", 14)}<span>Overview</span></a>'
+        )
+    else:
+        cta = (
+            f'<a class="sw-nav-cta" href="/Product_Demo">'
+            f'<span>Try the demo</span>{icon("arrow-up-right", 14)}</a>'
+        )
+    render_html(
+        f"""
+<header class="sw-nav-shell">
+  <nav class="sw-nav" aria-label="Primary navigation">
+    <a class="sw-brand" href="/" aria-label="ServeWise home">
+      <span class="sw-mark" aria-hidden="true">S</span>
+      <span class="sw-wordmark">ServeWise</span>
+    </a>
+    <div class="sw-nav-links">{links}</div>
+    {cta}
+  </nav>
+</header>
+"""
+    )
+
+
+# ---------------------------------------------------------------------------
+# Visual system
+# ---------------------------------------------------------------------------
+
+
+# ---------------------------------------------------------------------------
+# Theme loading
+# ---------------------------------------------------------------------------
+
+_THEME_DIR = Path(__file__).resolve().parent
+_THEME_FILES = ("theme-base.css", "theme-landing.css", "theme-product.css")
+
+
+def _theme_css() -> str:
+    parts: list[str] = []
+    for filename in _THEME_FILES:
+        path = _THEME_DIR / filename
+        if path.exists():
+            parts.append(path.read_text(encoding="utf-8"))
+    return "\n".join(parts)
+
+
+def apply_theme() -> None:
+    st.markdown(f"<style>{_theme_css()}</style>", unsafe_allow_html=True)
